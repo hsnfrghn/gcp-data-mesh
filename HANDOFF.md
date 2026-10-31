@@ -100,7 +100,7 @@ gcp-data-mesh/
 
 | Step | Title | Est. | Status |
 |---|---|---|---|
-| 0 | GCP access decision + toolchain | 1 h | todo |
+| 0 | GCP access decision + toolchain | 1 h | done |
 | 1 | Scaffold + synthetic data generator | 3 h | todo |
 | 2 | Terraform module + dev env | 4 h | todo |
 | 3 | Beam ingestion pipeline | 6 h | todo |
