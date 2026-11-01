@@ -50,6 +50,14 @@ If Hasan says "skip teaching" for a step, do steps 2, 4 and 6 only.
 - **Secrets:** never commit service-account keys, `.env`, `profiles.yml` with credentials, or
   `terraform.tfstate`. `.gitignore` already covers these — keep it that way.
 - **Don't push.** Hasan pushes to GitHub himself unless he asks you to.
+- **Keep the process doc current.** `docs/DEVELOPMENT.md` is a short technical write-up of how the
+  project is being developed (decisions, structure, how to run) plus the educational side (concepts
+  each step introduced, with analogies). Update it at the end of every step, before the commit, and
+  keep it brief. It replaces the per-step primer when Hasan says "skip teaching".
+- **Comment for a learner.** Write clear comments that explain the *syntax and the why*, not just
+  the what (e.g. what `*args`, a comprehension, a Jinja `{{ ref() }}`, or a Terraform `for_each`
+  does the first time it appears). Hasan is senior in Python, so comment Beam/dbt/Terraform/Airflow
+  constructs most. Keep each comment short and don't restate obvious code.
 - **Don't over-engineer.** No Kubernetes, no streaming/Pub/Sub, no multi-env Terraform workspaces,
   no custom Airflow operators, no dbt packages beyond `dbt_utils` unless a step says so.
 

@@ -1,0 +1,26 @@
+[project]
+name = "gcp-data-mesh"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+    "apache-beam[gcp]>=2.77.0",
+    "dbt-bigquery>=1.12.1",
+    "dbt-core>=1.12.6",
+    "dbt-duckdb>=1.11.1",
+    "duckdb>=2.0.0",
+    "faker>=40.44.0",
+    "pyarrow>=25.0.1",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.3",
+]
+
+[tool.ruff]
+line-length = 100
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
