@@ -22,8 +22,12 @@ lint:
 	uv run ruff check .
 	uv run ruff format --check .
 
-tf-check:     ## terraform fmt + init + validate (Step 2)
-	@echo "not implemented yet (Step 2)" && false
+TF_DIR := infra/terraform
+
+tf-check:     ## terraform fmt + init + validate (no cloud account needed)
+	terraform fmt -check -recursive $(TF_DIR)
+	terraform -chdir=$(TF_DIR)/envs/dev init -backend=false
+	terraform -chdir=$(TF_DIR)/envs/dev validate
 
 airflow-up:   ## Airflow UI on :8080 (Step 6)
 	@echo "not implemented yet (Step 6)" && false

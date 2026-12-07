@@ -46,3 +46,36 @@ and **concepts** (the educational part, with analogies). Updated at the end of e
   (Step 4) work, instead of hoping real data is clean.
 - *Hive-style `date=YYYY-MM-DD/` folders:* one folder per day, so a single day can be reprocessed
   alone (idempotent re-runs, Airflow backfills). Like a Postgres table partitioned by date.
+
+## Step 2 — Terraform module + dev env
+
+**Built** (`infra/terraform/`)
+- `modules/domain_data_product/` — inputs `project_id`, `domain`, `location`, `consumer_members`;
+  creates datasets `<domain>_raw` and `<domain>_products` (via one `for_each`), a service account
+  `<domain>-pipeline`, `dataEditor` for that account on both datasets, and `dataViewer` for
+  consumers on `_products` only. Outputs: dataset ids and the account email.
+- `envs/dev/` — provider (`europe-west4`), landing bucket (30-day lifecycle), the module called
+  twice (`orders`, `inventory`), and an external BigQuery table `inventory_raw.snapshots` over the
+  bucket's CSVs. `terraform.tfvars.example` shows the one required value; the real file is gitignored.
+- `make tf-check` = `fmt -check` + `init -backend=false` + `validate`. Needs no cloud account.
+
+**Decisions**
+- Google provider pinned `~> 8.0` (current major is 8.x, not the 7.x in HANDOFF's default).
+- Local state; a commented `backend "gcs"` block records the bootstrap problem (the state bucket
+  can't be created by the config that stores its state in it).
+- IAM uses `_iam_member` (adds one binding, non-authoritative) so it never wipes other people's access.
+- Dataset/bucket `*_on_destroy` flags are demo conveniences, each commented as such.
+- **Never applied** (no GCP project, see Step 0). Validation proves syntax and types, not that the
+  cloud accepts the config.
+
+**Learning material:** `docs/learn/terraform.md` (Terraform from scratch) and a no-cloud lab in
+`docs/learn/terraform-lab/` using the `local` provider to practise plan/apply/state/destroy.
+
+**Concepts**
+- *Declarative:* describe the end state; Terraform diffs it against state and acts. Like Django
+  migrations deriving ALTERs from models.
+- *State:* Terraform's record of what it created; lose it and `apply` tries to create everything again.
+- *Module:* function with variables (args), resources (body), outputs (return values).
+- *`for_each`:* one resource block, many instances, keyed by map/set entries.
+- *Least privilege by dataset:* consumers read `*_products`, never `*_raw`. That separation is the
+  access-control form of "data as a product".

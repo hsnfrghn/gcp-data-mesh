@@ -22,6 +22,9 @@ logs/
 *.tfvars
 !*.tfvars.example
 crash.log
+# Terraform lab output (docs/learn/terraform-lab)
+docs/learn/terraform-lab/note.txt
+docs/learn/terraform-lab/.terraform.lock.hcl
 
 # Secrets
 .env
