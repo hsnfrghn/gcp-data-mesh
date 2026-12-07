@@ -24,3 +24,6 @@ line-length = 100
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]
+
+[tool.ruff.lint.isort]
+known-third-party = ["airflow"] # the local ./airflow folder is not the package
