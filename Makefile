@@ -37,5 +37,5 @@ tf-check:     ## terraform fmt + init + validate (no cloud account needed)
 	terraform -chdir=$(TF_DIR)/envs/dev init -backend=false
 	terraform -chdir=$(TF_DIR)/envs/dev validate
 
-airflow-up:   ## Airflow UI on :8080 (Step 6)
-	@echo "not implemented yet (Step 6)" && false
+airflow-up:   ## Airflow UI on :8080 (login: admin, password printed in the logs)
+	docker compose -f airflow/docker-compose.yml up --build

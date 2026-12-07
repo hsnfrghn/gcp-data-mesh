@@ -106,9 +106,9 @@ gcp-data-mesh/
 | 3 | Beam ingestion pipeline | 6 h | done |
 | 4 | dbt: orders domain | 4 h | done |
 | 5 | dbt: inventory domain + mesh rules | 3 h | done |
-| 6 | Airflow DAG | 4 h | todo |
-| 7 | CI | 2 h | todo |
-| 8 | README + (optional) GCP run | 2–4 h | todo |
+| 6 | Airflow DAG | 4 h | done |
+| 7 | CI | 2 h | done |
+| 8 | README + (optional) GCP run | 2–4 h | done (GCP run skipped) |
 | 9 | Explain-back + résumé sync | 2 h | todo |
 
 ---

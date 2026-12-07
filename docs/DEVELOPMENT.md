@@ -128,3 +128,16 @@ names/types as an API promise; groups + access = code-level domain ownership.
 
 **Concepts:** DAG/task/operator; `{{ ds }}` = logical date, not "now"; idempotent tasks make retries
 and backfills safe; Airflow orchestrates, Beam and dbt do the work.
+
+**Verified:** `airflow dags test retail_data_mesh_daily 2026-09-05` under Airflow 2.10.5 (pip-installed
+in a throwaway venv, with `/opt/venv` swapped for the project's `.venv`): all 4 tasks succeed.
+**Not verified:** the Docker image and compose file. `docker compose build` failed with a 403 from
+Docker Hub when fetching the `apache/airflow` base image (registry access from this machine), so
+`make airflow-up` has never been run. The SLA parameter loaded without errors but was not exercised.
+
+## Steps 7–8 — CI and README
+
+`.github/workflows/ci.yml`: `python` (lint + tests), `dbt-local` (data with `DAYS=7` → ingest → dbt
+build on DuckDB) and `terraform` (`make tf-check`). The `dbt-local` sequence was reproduced on a
+fresh clone locally; the workflow itself has not run on GitHub yet. README is written to state only
+what was executed. The optional GCP run was skipped (Step 0 decision).

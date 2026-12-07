@@ -1,0 +1,15 @@
+# Demo setup: ONE container running `airflow standalone` (webserver + scheduler + SQLite metadata DB
+# + SequentialExecutor). Fine for a demo; a real deployment uses Postgres + CeleryExecutor/K8s.
+services:
+  airflow:
+    build:
+      context: ..            # repo root, so the Dockerfile can COPY pyproject.toml and uv.lock
+      dockerfile: airflow/Dockerfile
+    command: standalone
+    ports: ["8080:8080"]
+    environment:
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__DAGS_FOLDER: /opt/project/airflow/dags
+      PROJECT_DIR: /opt/project
+    volumes:
+      - ..:/opt/project      # the whole repo: DAG, pipelines, dbt project, data/ (read-write)
