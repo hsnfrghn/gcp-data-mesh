@@ -1,0 +1,8 @@
+version: 2
+
+# A group = an owner. Models in a group can be `ref`erenced by other groups only if `access: public`.
+groups:
+  - name: orders
+    owner: {name: Orders team}
+  - name: inventory
+    owner: {name: Inventory team}

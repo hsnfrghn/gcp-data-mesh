@@ -103,9 +103,9 @@ gcp-data-mesh/
 | 0 | GCP access decision + toolchain | 1 h | done |
 | 1 | Scaffold + synthetic data generator | 3 h | done |
 | 2 | Terraform module + dev env | 4 h | done |
-| 3 | Beam ingestion pipeline | 6 h | todo |
-| 4 | dbt: orders domain | 4 h | todo |
-| 5 | dbt: inventory domain + mesh rules | 3 h | todo |
+| 3 | Beam ingestion pipeline | 6 h | done |
+| 4 | dbt: orders domain | 4 h | done |
+| 5 | dbt: inventory domain + mesh rules | 3 h | done |
 | 6 | Airflow DAG | 4 h | todo |
 | 7 | CI | 2 h | todo |
 | 8 | README + (optional) GCP run | 2–4 h | todo |

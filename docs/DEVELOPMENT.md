@@ -79,3 +79,52 @@ and **concepts** (the educational part, with analogies). Updated at the end of e
 - *`for_each`:* one resource block, many instances, keyed by map/set entries.
 - *Least privilege by dataset:* consumers read `*_products`, never `*_raw`. That separation is the
   access-control form of "data as a product".
+
+## Step 3 — Beam ingestion pipeline
+
+**Built:** `pipelines/orders_ingest/transforms.py` (pure parse/validate/row functions, no Beam) and
+`pipeline.py` (read JSONL for one `--date` → `ParDo` with a `dead_letter` tagged output → orders /
+order_lines / dead_letter rows → Parquet under `data/raw/<table>/date=…/`, or BigQuery in `gcp` mode).
+`make ingest` loops over every landed date.
+
+**Decisions:** no dedup in Beam (dbt does it). Local mode forces `DirectRunner` (Beam 2.77 defaults
+to Prism). Re-running a date deletes that date's folder first (local) / uses `WRITE_TRUNCATE` on the
+`table$YYYYMMDD` partition (gcp), so re-runs never duplicate. The gcp sink was **not executed**.
+
+**Concepts:** *PCollection* (lazy, distributed dataset); *DoFn/ParDo* (per-element function, may emit
+to several outputs); *tagged output* = dead-letter queue instead of crashing on bad rows; *runner*
+(same code on DirectRunner or Dataflow).
+
+## Steps 4–5 — dbt: orders + inventory domains
+
+**Built** (`dbt/`): sources over `orders_raw` / `inventory_raw`; staging views that dedup with
+`row_number() … = 1`; `fct_orders` (incremental, private); public products `orders__daily_sales` and
+`inventory__stock_cover`, both with enforced contracts; `groups.yml`; tests (unique / not_null /
+accepted_values / relationships / `unique_combination_of_columns` / one singular).
+
+**Decisions**
+- One source definition for both targets: on DuckDB the macro `create_local_raw_views` makes views
+  over the Parquet/CSV files in schemas named like the BigQuery datasets. `make dbt` calls it first
+  because `dbt source freshness` skips `on-run-start` hooks.
+- `generate_schema_name` override: `+schema` is used verbatim (→ Terraform's datasets).
+- `fct_orders` rebuilds every order that had any event in the last 3 days from *all* its events, so a
+  cancel for an old order still lands. `merge` on BigQuery, `delete+insert` on DuckDB.
+- Mesh rule needs `access: private` (same group only). `protected` still lets any model in the
+  project ref it — found by testing: an inventory → `fct_orders` ref passed until it was `private`.
+- Contract types use explicit `numeric(18, n)`; the unsized default failed the contract check.
+- Inventory snapshots exist for every day, so they double as the date spine for the 28-day average.
+- BigQuery target is **not executed**; type names in contracts were only validated on DuckDB.
+
+**Concepts:** `source()` vs `ref()` (ref = FK between models, builds the DAG); materializations;
+incremental = upsert of only new rows; tests are queries returning zero rows; contract = column
+names/types as an API promise; groups + access = code-level domain ownership.
+
+## Step 6 — Airflow
+
+**Built** (`airflow/`): image from `apache/airflow:2.10.5-python3.11` plus a separate `/opt/venv`
+(from `uv.lock`) for Beam/dbt so they don't clash with Airflow's pins; one-container
+`airflow standalone` compose file; DAG `retail_data_mesh_daily`: ingest(`{{ ds }}`) → source freshness
+→ dbt build orders → dbt build inventory, with retries, `max_active_runs=1`, `catchup=False`.
+
+**Concepts:** DAG/task/operator; `{{ ds }}` = logical date, not "now"; idempotent tasks make retries
+and backfills safe; Airflow orchestrates, Beam and dbt do the work.

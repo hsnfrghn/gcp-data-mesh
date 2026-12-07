@@ -1,0 +1,6 @@
+version: 2
+
+sources:
+  - name: inventory_raw # BigQuery: the Terraform external table over the landing bucket
+    tables:
+      - name: snapshots

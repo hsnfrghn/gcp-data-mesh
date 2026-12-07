@@ -1,0 +1,38 @@
+version: 2
+
+models:
+  - name: stg_orders__orders
+    columns:
+      - name: event_id
+        data_tests: [unique, not_null]
+  - name: stg_orders__order_lines
+    columns:
+      - name: event_id
+        data_tests:
+          - relationships:
+              arguments: {to: ref('stg_orders__orders'), field: event_id}
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments: {combination_of_columns: [event_id, line_no]}
+  - name: fct_orders
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+      - name: status
+        data_tests:
+          - accepted_values:
+              arguments: {values: [placed, cancelled]}
+  - name: orders__daily_sales
+    description: "Orders data product: units, revenue and order count per day, store and SKU."
+    config:
+      contract: {enforced: true} # build FAILS if columns/types drift from the list below
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments: {combination_of_columns: [sales_date, store_id, sku]}
+    columns:
+      - {name: sales_date, data_type: date, data_tests: [not_null]}
+      - {name: store_id, data_type: string, data_tests: [not_null]}
+      - {name: sku, data_type: string, data_tests: [not_null]}
+      - {name: units_sold, data_type: bigint}
+      - {name: revenue, data_type: "numeric(18, 2)"}
+      - {name: orders_count, data_type: bigint}

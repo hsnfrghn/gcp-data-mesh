@@ -1,0 +1,24 @@
+name: retail_mesh
+version: "0.1.0"
+config-version: 2
+profile: retail_mesh # looks up this name in profiles.yml
+
+# The one-time raw-data views for DuckDB (a no-op on BigQuery, see macros/local_raw.sql).
+# NOTE: `dbt source freshness` skips hooks, so `make dbt` calls the macro explicitly as well.
+on-run-start:
+  - "{{ create_local_raw_views() }}"
+
+models:
+  retail_mesh:
+    # Folder-level config: every model under models/orders belongs to group `orders` and lands in
+    # the dataset orders_products (see macros/generate_schema_name.sql). Staging = views, private.
+    orders:
+      +group: orders
+      +schema: orders_products
+      +materialized: view
+      +access: private
+    inventory:
+      +group: inventory
+      +schema: inventory_products
+      +materialized: view
+      +access: private

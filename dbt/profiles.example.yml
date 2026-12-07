@@ -1,0 +1,16 @@
+# `make setup` copies this to dbt/profiles.yml (gitignored). Paths are relative to the REPO ROOT,
+# because every dbt command in the Makefile/DAG runs from there with --project-dir dbt.
+retail_mesh:
+  target: local
+  outputs:
+    local:
+      type: duckdb
+      path: data/warehouse.duckdb
+      threads: 4
+    bigquery:
+      type: bigquery
+      method: oauth # your own `gcloud auth application-default login` credentials, no key files
+      project: "{{ env_var('GCP_PROJECT') }}"
+      dataset: analytics # default dataset; models override it via +schema
+      location: EU
+      threads: 4

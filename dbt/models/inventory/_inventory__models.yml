@@ -1,0 +1,21 @@
+version: 2
+
+models:
+  - name: stg_inventory__snapshots
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments: {combination_of_columns: [snapshot_date, store_id, sku]}
+  - name: inventory__stock_cover
+    description: "Inventory data product: stock on hand and days of cover per day, store and SKU."
+    config:
+      contract: {enforced: true}
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments: {combination_of_columns: [snapshot_date, store_id, sku]}
+    columns:
+      - {name: snapshot_date, data_type: date, data_tests: [not_null]}
+      - {name: store_id, data_type: string, data_tests: [not_null]}
+      - {name: sku, data_type: string, data_tests: [not_null]}
+      - {name: on_hand_qty, data_type: bigint}
+      - {name: avg_daily_units_28d, data_type: "numeric(18, 4)"}
+      - {name: days_of_cover, data_type: "numeric(18, 4)"}

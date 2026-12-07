@@ -41,3 +41,4 @@ airflow/standalone_admin_password.txt
 .idea/
 .vscode/
 .DS_Store
+dbt/.user.yml
